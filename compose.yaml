@@ -121,7 +121,7 @@ services:
 
   acervo-init:
     profiles: ["init"]
-    image: alpine:3.20
+    image: alpine:3.24
     container_name: acervo-init
     entrypoint: ["/bin/sh", "/scripts/init-seaweedfs.sh"]
     volumes:
