@@ -10,6 +10,16 @@ El changelog se individualizó **por versión mayor**. El contenido vive en
 > La versión vigente está en [`VERSION`](../VERSION). La fecha de cada release se lee
 > de `docs/changelog/v<MAJOR>.md` (usado por `make version-json` para el sidecar `/ontoy`).
 
+## [No publicado]
+
+## [2.3.5] - 2026-11-23
+
+### Cambiado
+
+- Imágenes base a Python 3.15 y Node 26.
+- Proxy del socket de Docker en `dhi.io/nginx:1.31.9-alpine3.24`, la imagen hardened de mainline, en lugar de `nginx:1.30.6-alpine`.
+- `acervo-init` en `alpine:3.24`.
+
 ## [2.3.4] - 2026-11-17
 
 ### Corregido
