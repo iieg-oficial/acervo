@@ -1,0 +1,59 @@
+name: sync-down
+
+on:
+    push:
+        branches: [production, staging]
+
+permissions:
+    contents: write
+    pull-requests: write
+
+concurrency:
+    group: sync-down
+    cancel-in-progress: false
+
+jobs:
+    bajar:
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  fetch-depth: 0
+
+            - name: Bajar a las ramas de abajo
+              env:
+                  GH_TOKEN: ${{ github.token }}
+                  ORIGEN: ${{ github.ref_name }}
+              run: |
+                  set -euo pipefail
+                  git config user.name 'github-actions[bot]'
+                  git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+                  bajar() {
+                      local de="$1" a="$2" rama
+                      git fetch -q origin "$de" "$a"
+                      if [ "$(git rev-list --no-merges --count "origin/$a..origin/$de")" -eq 0 ]; then
+                          echo "$a ya tiene todo lo de $de"
+                          return 0
+                      fi
+                      git checkout -q -B "$a" "origin/$a"
+                      if git merge --no-ff --no-edit -m "chore: bajar $de a $a" "origin/$de" && git push -q origin "$a"; then
+                          echo "$de bajó a $a"
+                          return 0
+                      fi
+                      git merge --abort 2>/dev/null || true
+                      rama="sync/$de-a-$a-$(git rev-parse --short "origin/$de")"
+                      git push -q origin "origin/$de:refs/heads/$rama"
+                      if [ -z "$(gh pr list --base "$a" --head "$rama" --json number -q '.[0].number')" ]; then
+                          gh pr create --base "$a" --head "$rama" \
+                              --title "chore: bajar $de a $a" \
+                              --body "La bajada automática no pudo mergear (conflicto o rama protegida). Resolver y mergear."
+                      fi
+                      echo "$de → $a quedó en PR"
+                      return 1
+                  }
+
+                  case "$ORIGEN" in
+                      production) bajar production staging && bajar staging develop ;;
+                      staging) bajar staging develop ;;
+                  esac
