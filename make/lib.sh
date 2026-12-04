@@ -232,7 +232,10 @@ git_sync() {
         row 'Git' 'n/a' "$C_DIM" "$detalle, sin upstream"
         return 0
     fi
-    git fetch --quiet
+    if ! git fetch --quiet; then
+        fail "Git:no se pudo traer $upstream" \
+             'Revisa la conexion a GitHub con git fetch y vuelve a correr make deploy'
+    fi
     local_sha=$(git rev-parse HEAD)
     remote_sha=$(git rev-parse '@{u}')
     if [ "$local_sha" = "$remote_sha" ]; then
