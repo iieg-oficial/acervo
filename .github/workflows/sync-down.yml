@@ -45,9 +45,12 @@ jobs:
                       rama="sync/$de-a-$a-$(git rev-parse --short "origin/$de")"
                       git push -q origin "origin/$de:refs/heads/$rama"
                       if [ -z "$(gh pr list --base "$a" --head "$rama" --json number -q '.[0].number')" ]; then
-                          gh pr create --base "$a" --head "$rama" \
+                          if ! gh pr create --base "$a" --head "$rama" \
                               --title "chore: bajar $de a $a" \
-                              --body "La bajada automática no pudo mergear (conflicto o rama protegida). Resolver y mergear."
+                              --body "La bajada automática no pudo mergear (conflicto o rama protegida). Resolver y mergear."; then
+                              echo "::error::No se pudo abrir el PR $rama → $a. Revisar Settings → Actions → «Allow GitHub Actions to create pull requests»."
+                              return 1
+                          fi
                       fi
                       echo "$de → $a quedó en PR"
                       return 1
