@@ -52,11 +52,18 @@ jobs:
                               return 1
                           fi
                       fi
-                      echo "$de → $a quedó en PR"
-                      return 1
+                      echo "::notice::$de → $a quedó en PR"
+                      return 2
+                  }
+
+                  paso() {
+                      local estado=0
+                      bajar "$1" "$2" || estado=$?
+                      [ "$estado" -eq 2 ] && exit 0
+                      [ "$estado" -eq 0 ] || exit "$estado"
                   }
 
                   case "$ORIGEN" in
-                      production) bajar production staging && bajar staging develop ;;
-                      staging) bajar staging develop ;;
+                      production) paso production staging; paso staging develop ;;
+                      staging) paso staging develop ;;
                   esac
