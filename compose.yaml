@@ -50,7 +50,7 @@ services:
     logging: *logging
 
   s3-proxy:
-    image: nginx:1.30.6-alpine
+    image: nginx:1.30.9-alpine
     container_name: acervo-s3-proxy
     user: "101:101"
     volumes:
@@ -74,7 +74,7 @@ services:
     logging: *logging
 
   docker-socket-proxy:
-    image: dhi.io/nginx:1.31.9-alpine3.24
+    image: dhi.io/nginx:1.31.11-alpine3.24
     container_name: acervo-docker-socket-proxy
     restart: unless-stopped
     user: "101:101"
