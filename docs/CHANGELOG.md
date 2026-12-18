@@ -12,6 +12,14 @@ El changelog se individualizó **por versión mayor**. El contenido vive en
 
 ## [No publicado]
 
+## [2.3.6] - 2026-12-18
+
+### Corregido
+
+- Proxy `nginx` 1.30.6-alpine → 1.30.9-alpine: CVEs CRITICAL de nginx y HIGH de libxml2, libxslt y OpenSSL (Trivy).
+- `dhi.io/nginx` 1.31.9 → 1.31.11-alpine3.24: CVE-2026-107494 (OpenSSL, HIGH).
+- SeaweedFS 4.54 → 4.58 en `.env.example`: CVEs HIGH de la stdlib de Go. En cada servidor hay que subir `SEAWEEDFS_VERSION` en el `.env` a mano.
+
 ## [2.3.5] - 2026-11-23
 
 ### Cambiado
